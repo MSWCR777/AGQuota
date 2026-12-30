@@ -2,6 +2,16 @@
 
 在屏幕上方查看 Antigravity 各模型组的 **5 小时和 7 天剩余额度**。点击胶囊查看本地重置时间、切换模型组或手动刷新。窗口隐藏时暂停轮询，显示时每 45 秒查询一次。
 
+## 48 秒看懂额度岛
+
+[![点击下载操作视频，查看额度岛在 Windows 桌面上的位置](docs/desktop-preview.jpg)](https://github.com/MSWCR777/AGQuota/releases/download/v1.1.0/AGQuota-Desktop.mp4)
+
+**[下载视频（1080p，中文配音）](https://github.com/MSWCR777/AGQuota/releases/download/v1.1.0/AGQuota-Desktop.mp4)** · [下载中文字幕（SRT）](https://github.com/MSWCR777/AGQuota/releases/download/v1.1.0/AGQuota-Desktop.zh.srt)
+
+点击展开查看恢复倒计时，切换模型组，或把额度岛拖到顺手的位置。最小化 Antigravity 时，额度岛会自动隐藏。恢复窗口后，它会回到原位。
+
+视频在 Windows 云端桌面录制，使用未登录的 Antigravity 客户端和样例额度，录制时关闭了悬浮提示。
+
 | 平台 | 实现 | 当前验证 |
 | --- | --- | --- |
 | macOS 13+ | SwiftUI / AppKit | 原版源码，本地编译与临时签名校验通过 |
