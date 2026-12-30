@@ -55,7 +55,7 @@ class Query(QThread):
 
 class Island(QWidget):
     def __init__(self):
-        super().__init__(flags=Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        super().__init__(None, Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setStyleSheet("""
             QWidget {color:#eff5ff; font:14px 'Microsoft YaHei UI'}

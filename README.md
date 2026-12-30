@@ -7,6 +7,13 @@
 | macOS 13+ | SwiftUI / AppKit | 原版源码，本地编译与临时签名校验通过 |
 | Windows 10/11 | Python / PySide6 | 实验版，解析测试通过，待真机验证 |
 
+## [下载安装包](https://github.com/MSWCR777/AGQuota/releases/latest)
+
+- macOS 13+（Intel 和 Apple Silicon）下载 AGQuota.dmg，打开后拖入 Applications。
+- Windows x64 下载 AGQuota-Setup-x64.exe，按向导安装，从开始菜单运行。
+
+Mac 版使用临时签名，未经公证。Windows 版未签名。系统可能提示无法验证开发者。请核对下载来源和 SHA256SUMS.txt。以下为使用前准备及可选的源码构建说明。
+
 ## 使用前
 
 安装并登录 Antigravity CLI。在终端运行 `agy usage --json`，确认返回包含 `command.data.groups` 和各组的 `buckets`。此项目读取 Antigravity 的用量，无法显示独立 Gemini App 的额度。查询由本机 CLI 执行，组件没有自己的后端。报告问题时请勿附上原始账户数据。
@@ -45,6 +52,6 @@ py -3.12 -m venv .venv
 
 ## GitHub 构建
 
-自动构建尚未启用。仓库维护者可将 `ci/build.yml` 移至 `.github/workflows/build.yml` 并推送。启用后，Actions 中的 Build AGQuota 会分别构建两端并保存工作流产物。构建无需登录个人账户。发布前请在两端核对 CLI 数值、刷新、拖动、窗口隐藏与退出行为，并核查依赖分发许可。仓库尚未指定开源许可证。
+推送后，Actions 的 Package 工作流会执行 ci/mac.sh 和 ci/windows.ps1，分别生成 DMG 和 EXE，并执行启动检查。Windows 任务还会运行解析测试、模拟界面测试和安装卸载检查。构建无需个人登录信息。仓库尚未指定开源许可证。
 
 独立社区项目，与 Google 无隶属关系。
