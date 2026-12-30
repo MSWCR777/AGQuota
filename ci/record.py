@@ -55,16 +55,33 @@ print("RECT",left,top,right,bottom,flush=True)
 gui.ShowWindow(client,con.SW_MINIMIZE)
 proc=subprocess.Popen([sys.executable,'ci/widget.py'],env=dict(os.environ,QT_SCALE_FACTOR="1"))
 time.sleep(3)
+def warmup():
+    gui.ShowWindow(client,con.SW_RESTORE)
+    time.sleep(3)
+    for x,y in [(C,26),(C+78,84),(C-72,84),(C+149,41)]:
+        api.SetCursorPos((x,y))
+        api.mouse_event(2,0,0,0,0)
+        time.sleep(.1)
+        api.mouse_event(4,0,0,0,0)
+        time.sleep(5 if y==26 else 1)
+    gui.ShowWindow(client,con.SW_MINIMIZE)
+    time.sleep(2)
+C=W//2
+warmup()
+def clean(h,_):
+    if gui.GetWindowText(h)=="System Properties":
+        gui.ShowWindow(h,con.SW_HIDE)
+gui.EnumWindows(clean,None)
 def visible():
     h=gui.FindWindow(None,"AGQuota")
     return bool(h and gui.IsWindowVisible(h))
 print("INITIAL",visible(),flush=True)
 C=W//2; dx=int(W*.255); dy=round(H*.22)
-path=[(0,C+187,H*.65),(1.6,C,H-23),(2,C,H-23),(4,C+180,110),(5.5,C-52,42),(7,C+79,42),(8,C+35,28),(8.7,C+35,28),
+path=[(0,C+187,H*.65),(1.6,C+222,H-23),(2,C+222,H-23),(4,C+180,110),(5.5,C-52,42),(7,C+79,42),(8,C+35,28),(8.7,C+35,28),
 (10,C+89,155),(12,C+101,275),(14,C+74,84),(14.6,C+74,84),(16,C+100,164),(18,C+116,43),(19,C+116,43),
 (20,C-23,38),(20.4,C-23,38),(22,C-23+dx,38+dy),(23,C-23+dx,38+dy),(24,C+149+dx,41+dy),(24.6,C+149+dx,41+dy),
 (26,C+dx,30+dy),(26.4,C+dx,30+dy),(28,C+dx,31),(29,C+dx,31),
-(30,right-118,top+17),(31,right-118,top+17),(33.5,C,H-22),(34,C,H-22),(36,C+dx,30),(37,C+dx,30),(38.7,C,30),(39.3,C,30),(41,C+65,30),(42,C+65,30),(43,C+150,40),(44,C+150,40),(45,C+260,186),(49,C+300,220)]
+(30,right-118,top+17),(31,right-118,top+17),(33.5,C+222,H-22),(34,C+222,H-22),(36,C+dx,30),(37,C+dx,30),(38.7,C,30),(39.3,C,30),(41,C+65,30),(42,C+65,30),(43,C+150,40),(44,C+150,40),(45,C+260,186),(49,C+300,220)]
 events=[]
 for a,b in [(8.3,8.45),(14.2,14.35),(18.5,18.65),(20.3,22.4),(24.3,24.45),(26.2,28.3),(36.8,39),(41.4,41.55),(43.6,43.75)]:
     events.extend([(a,2),(b,4)])
