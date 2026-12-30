@@ -14,6 +14,19 @@
 
 Mac 版使用临时签名，未经公证。Windows 版未签名。系统可能提示无法验证开发者。请核对下载来源和 SHA256SUMS.txt。以下为使用前准备及可选的源码构建说明。
 
+## macOS 界面预览
+
+![额度岛悬浮在模拟工作区的顶部](docs/workspace.png)
+
+收起时，左侧显示 5 小时剩余额度，右侧显示 7 天剩余额度。点击胶囊可查看恢复时间，切换模型组，或手动刷新。
+
+<p align="center">
+  <img src="docs/compact.png" width="310" alt="收起状态，5 小时剩余 78%，7 天剩余 54%"><br>
+  <img src="docs/expanded.png" width="406" alt="展开状态，显示模型组、额度进度条和恢复倒计时">
+</p>
+
+额度岛由 macOS 原版 SwiftUI 组件渲染，数值为演示数据。首图的工作区背景为模拟场景。Windows 版界面有所不同。
+
 ## 使用前
 
 安装并登录 Antigravity CLI。在终端运行 `agy usage --json`，确认返回包含 `command.data.groups` 和各组的 `buckets`。此项目读取 Antigravity 的用量，无法显示独立 Gemini App 的额度。查询由本机 CLI 执行，组件没有自己的后端。报告问题时请勿附上原始账户数据。
