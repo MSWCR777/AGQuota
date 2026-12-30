@@ -2,7 +2,7 @@ import json
 from datetime import datetime
 
 
-def parse(raw):
+def parse(raw, detailed=False):
     data = json.loads(raw[raw.index("{"):])
     groups = []
     for group in data["command"]["data"]["groups"]:
@@ -27,10 +27,11 @@ def parse(raw):
             if bucket.get("reset_time"):
                 dt = datetime.fromisoformat(bucket["reset_time"].replace("Z", "+00:00"))
                 if dt.year > 1970:
-                    reset = dt.astimezone().strftime("%m/%d %H:%M")
+                    reset = dt.timestamp() if detailed else dt.astimezone().strftime("%m/%d %H:%M")
             limits[period] = (f"{max(0, min(1, value)):.0%}", reset)
         if limits:
-            groups.append((name, limits))
+            models = (group.get("description") or "").split(":")[-1].strip()
+            groups.append((name, limits, models) if detailed else (name, limits))
     if not groups:
         raise ValueError("No quota windows")
     return groups
