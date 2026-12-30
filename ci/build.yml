@@ -1,0 +1,36 @@
+name: Build AGQuota
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd macOS
+          zsh build.sh
+          codesign --verify AGQuota.app
+          ditto -c -k --keepParent AGQuota.app AGQuota-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AGQuota-macOS
+          path: macOS/AGQuota-macOS.zip
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest
+      - run: python -c "import island; island.antigravity_visible()"
+      - run: python -m PyInstaller --noconfirm --windowed --onedir --name AGQuota island.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AGQuota-Windows
+          path: windows/dist/AGQuota/

@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+*.app/
+*.zip
+__pycache__/
+.venv/
+build/
+dist/
+*.spec
+.env
+usage.json
