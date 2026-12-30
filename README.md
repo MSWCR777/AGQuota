@@ -5,7 +5,7 @@
 | 平台 | 实现 | 当前验证 |
 | --- | --- | --- |
 | macOS 13+ | SwiftUI / AppKit | 原版源码，本地编译与临时签名校验通过 |
-| Windows 10/11 | Python / PySide6 | 实验版，解析测试通过，待真机验证 |
+| Windows 10/11 | Python / PySide6 | 云端安装、启动、界面切换与卸载测试通过 |
 
 ## [下载安装包](https://github.com/MSWCR777/AGQuota/releases/latest)
 
@@ -26,6 +26,18 @@ Mac 版使用临时签名，未经公证。Windows 版未签名。系统可能�
 </p>
 
 额度岛由 macOS 原版 SwiftUI 组件渲染，数值为演示数据。首图的工作区背景为模拟场景。Windows 版界面有所不同。
+
+## Windows 实测画面
+
+以下图片来自 [GitHub Actions 的 Windows 测试](https://github.com/MSWCR777/AGQuota/actions/runs/52751597203)。测试安装 EXE 后，以演示模式启动程序，依次点击胶囊和模型标签，直接截取程序窗口。图中使用模拟额度，缩放为 200%。
+
+<p align="center"><img src="docs/windows-compact.png" width="264" alt="Windows 收起状态"></p>
+
+| 展开 · Gemini | 切换至 Claude &amp; GPT |
+| --- | --- |
+| ![Gemini 额度面板](docs/windows-expanded.png) | ![Claude 和 GPT 额度面板](docs/windows-claude.png) |
+
+在 Windows 上运行 `AGQuota.exe --demo` 可查看同样的示例。正常启动时会读取本机 CLI。字体和窗口阴影随操作系统变化。
 
 ## 使用前
 
@@ -55,7 +67,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe island.py --always
 ```
 
-首次用 `--always` 强制显示。去掉该参数后，仅检测到有标题、未最小化的 Antigravity.exe 窗口时显示，暂未区分虚拟桌面。右键拖动胶囊移动。找不到 CLI 时可在启动前设置 `$env:AGY_PATH` 为可信 agy.exe 的完整路径。退出时正在进行的查询可能需要最多 45 秒结束。
+首次用 `--always` 强制显示。去掉该参数后，仅检测到有标题、未最小化的 Antigravity.exe 窗口时显示，暂未区分虚拟桌面。左键拖动胶囊或展开面板的标题栏移动，松开后记住位置。找不到 CLI 时可在启动前设置 `$env:AGY_PATH` 为可信 agy.exe 的完整路径。退出时正在进行的查询可能需要最多 45 秒结束。
 
 打包命令如下。请保留整个 dist/AGQuota 目录，运行其中的 AGQuota.exe。
 
