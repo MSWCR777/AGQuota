@@ -1,42 +1,73 @@
-import ctypes, subprocess, os, time, math, base64
-user = ctypes.windll.user32
+import ctypes, subprocess, os, time, math, base64, sys
+user=ctypes.windll.user32
 user.SetProcessDPIAware()
 import win32gui as gui, win32api as api, win32con as con
-import tkinter as tk
-from PIL import Image, ImageDraw, ImageTk
-import mss, imageio_ffmpeg
-W,H=960,540
-root=tk.Tk()
-root.overrideredirect(True)
-root.geometry('960x540+0+0')
-bg=Image.new("RGB",(W,H))
-for y in range(H):
-    for x in range(W):
-        f=math.exp(-((x-385)**2+(y-190)**2)/115000)
-        g=math.exp(-((x-780)**2+(y-470)**2)/75000)
-        bg.putpixel((x,y),(int(10+f*29+g*43),int(13+f*36+g*6),int(26+f*65+g*46)))
-tkbg=ImageTk.PhotoImage(bg)
-tk.Label(root,image=tkbg,borderwidth=0).pack()
-root.update()
-env=dict(os.environ,QT_SCALE_FACTOR="1")
-proc=subprocess.Popen([os.path.expandvars(r'%LOCALAPPDATA%\Programs\AGQuota\AGQuota.exe'),'--demo'],env=env)
-for _ in range(160):
-    root.update()
-    hwnd=gui.FindWindow(None,"AGQuota")
-    if hwnd and gui.IsWindowVisible(hwnd):break
-    time.sleep(.1)
-assert hwnd and gui.IsWindowVisible(hwnd)
-gui.SetWindowPos(hwnd,con.HWND_TOPMOST,348,64,0,0,con.SWP_NOSIZE|con.SWP_SHOWWINDOW)
-time.sleep(.4)
-print('screen',api.GetSystemMetrics(0),api.GetSystemMetrics(1),gui.GetWindowRect(hwnd),flush=True)
-assert api.GetSystemMetrics(0)>=W and api.GetSystemMetrics(1)>=H
-# Real pointer input with deliberate reading pauses.
-path=[(0,734,335),(1.4,690,306),(2.8,476,97),(4.5,476,97),(5.6,584,96),(7.4,584,96),
-(8.2,500,85),(8.9,500,85),(10,573,216),(12.1,573,216),(13,565,332),(14.8,565,332),
-(15.9,547,140),(16.5,547,140),(17.5,609,239),(19,609,239),(20,611,354),(22,611,354),
-(23.5,602,98),(25.5,602,98),(26.6,444,94),(27,444,94),(28.6,590,71),(29.4,590,71),
-(31,444,94),(31.5,444,94),(32.6,627,97),(33.5,627,97),(35,707,237),(40,728,282)]
-events=[(8.5,2),(8.63,4),(16.1,2),(16.24,4),(24,2),(24.14,4),(26.9,2),(29,4),(29.3,2),(31.2,4),(33,2),(33.15,4)]
+from PIL import Image, ImageDraw
+import mss, imageio_ffmpeg, psutil, numpy as np
+mode=api.EnumDisplaySettings(None,con.ENUM_CURRENT_SETTINGS)
+for w,h in [(1600,900),(1366,768),(1280,720)]:
+    mode.PelsWidth=w;mode.PelsHeight=h
+    if api.ChangeDisplaySettings(mode,0)==0:break
+time.sleep(1)
+W,H=api.GetSystemMetrics(0),api.GetSystemMetrics(1)
+print("SIZE",W,H,flush=True)
+y,x=np.mgrid[0:H,0:W];x=x/W;y=y/H
+a=np.exp(-((x-.76)**2+(y-.5)**2)*5)
+b=np.exp(-((x-.1)**2+(y-.7)**2)*7)
+rgb=np.stack([12+34*a+9*b,18+19*a+55*b,42+71*a+96*b],axis=2)
+for i in range(5):
+    z=y-(.64+.09*i+.19*np.cos(x*4+i*.39))
+    rgb+=np.exp(-np.abs(z[:,:,None])*np.where(z[:,:,None]>0,13,135))*np.array([23+9*i,45,82-6*i])
+Image.fromarray(np.clip(rgb,0,255).astype('uint8')).save("wall.bmp")
+user.SystemParametersInfoW(20,0,os.path.abspath('wall.bmp'),3)
+gui.EnumWindows(lambda h,_: gui.ShowWindow(h,con.SW_MINIMIZE) if gui.IsWindowVisible(h) and gui.GetWindowText(h) and gui.GetClassName(h) not in ('Progman','Shell_TrayWnd','WorkerW') else None,None)
+ag=subprocess.Popen([sys.argv[1],'--disable-gpu','--lang=zh-CN'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+sct=mss.mss()
+def grab():
+    shot=sct.grab(dict(left=0,top=0,width=W,height=H))
+    return Image.frombytes('RGB',(W,H),shot.bgra,'raw','BGRX')
+def windows():
+    wins=[]
+    def visit(h,_):
+        if gui.IsWindowVisible(h) and gui.GetWindowText(h):
+            pid=gui.GetWindowThreadProcessId(h)[1] if hasattr(gui,'GetWindowThreadProcessId') else userpid(h)
+            try: name=psutil.Process(pid).name().lower()
+            except psutil.Error:return
+            if 'antigravity' in name:wins.append((h,name,gui.GetWindowRect(h)))
+    gui.EnumWindows(visit,None)
+    return wins
+def userpid(h):
+    pid=ctypes.c_ulong()
+    user.GetWindowThreadProcessId(h,ctypes.byref(pid))
+    return pid.value
+for _ in range(90):
+    time.sleep(.4)
+    if windows():break
+time.sleep(5)
+print("CLIENT",windows(),flush=True)
+assert windows()
+client=max(windows(),key=lambda v:v[2][2]-v[2][0])[0]
+gui.ShowWindow(client,con.SW_RESTORE)
+gui.SetWindowPos(client,con.HWND_TOP,round(W*.065),round(H*.105),round(W*.87),round(H*.79),con.SWP_SHOWWINDOW)
+time.sleep(1)
+left,top,right,bottom=gui.GetWindowRect(client)
+print("RECT",left,top,right,bottom,flush=True)
+gui.ShowWindow(client,con.SW_MINIMIZE)
+proc=subprocess.Popen([sys.executable,'ci/widget.py'],env=dict(os.environ,QT_SCALE_FACTOR="1"))
+time.sleep(3)
+def visible():
+    h=gui.FindWindow(None,"AGQuota")
+    return bool(h and gui.IsWindowVisible(h))
+print("INITIAL",visible(),flush=True)
+C=W//2; dx=int(W*.255); dy=round(H*.22)
+path=[(0,C+187,H*.65),(1.6,C,H-23),(2,C,H-23),(4,C+180,110),(5.5,C-52,42),(7,C+79,42),(8,C+35,28),(8.7,C+35,28),
+(10,C+89,155),(12,C+101,275),(14,C+74,84),(14.6,C+74,84),(16,C+100,164),(18,C+116,43),(19,C+116,43),
+(20,C-23,38),(20.4,C-23,38),(22,C-23+dx,38+dy),(23,C-23+dx,38+dy),(24,C+149+dx,41+dy),(24.6,C+149+dx,41+dy),
+(26,C+dx,30+dy),(26.4,C+dx,30+dy),(28,C+dx,31),(29,C+dx,31),
+(30,right-118,top+17),(31,right-118,top+17),(33.5,C,H-22),(34,C,H-22),(36,C+dx,30),(37,C+dx,30),(38.7,C,30),(39.3,C,30),(41,C+65,30),(42,C+65,30),(43,C+150,40),(44,C+150,40),(45,C+260,186),(49,C+300,220)]
+events=[]
+for a,b in [(8.3,8.45),(14.2,14.35),(18.5,18.65),(20.3,22.4),(24.3,24.45),(26.2,28.3),(36.8,39),(41.4,41.55),(43.6,43.75)]:
+    events.extend([(a,2),(b,4)])
 def position(t):
     for (a,x,y),(b,u,v) in zip(path,path[1:]):
         if t<=b:
@@ -44,28 +75,30 @@ def position(t):
             return round(x+(u-x)*r),round(y+(v-y)*r)
     return path[-1][1:]
 fps=30
-enc=subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','960x540','-r',str(fps),'-i','-','-c:v','libx264','-preset','veryfast','-crf','13','-pix_fmt','yuv420p','cloud.mp4'],stdin=subprocess.PIPE)
+enc=subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','-','-c:v','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','cloud.mp4'],stdin=subprocess.PIPE)
 sct=mss.mss()
 start=time.perf_counter()
 last=-1
-for i in range(39*fps):
+for i in range(48*fps):
     t=i/fps
     time.sleep(max(0,start+t-time.perf_counter()))
-    root.update()
+    if i in (54,1014):
+        gui.ShowWindow(client,con.SW_RESTORE)
+        gui.SetWindowPos(client,con.HWND_TOP,0,0,0,0,con.SWP_NOMOVE|con.SWP_NOSIZE|con.SWP_SHOWWINDOW)
+        last=t
+    if i==915:
+        gui.ShowWindow(client,con.SW_MINIMIZE)
+        last=t
+    if i in (30,150,300,675,750,876,972,1080,1260,1380):
+        h=gui.FindWindow(None,"AGQuota")
+        print("STATE",t,visible(),gui.GetWindowRect(h) if h else None,flush=True)
     api.SetCursorPos(position(t))
     while events and events[0][0]<=t:
         when,flag=events.pop(0)
         api.mouse_event(flag,0,0,0,0)
         if flag==2:last=t
     x,y=api.GetCursorPos()
-    rect=gui.GetWindowRect(hwnd)
-    if i in [30,300,540,858,1050]:
-        print(t,rect,(x,y),flush=True)
-        assert rect[2]-rect[0]==(360 if 9<t<33 else 264)
-        if i==858: assert rect[0]>400
-    shot=sct.grab(dict(left=0,top=0,width=W,height=H))
-    frame=Image.frombytes('RGB',(W,H),shot.bgra,'raw','BGRX')
-    if i==30:assert frame.getpixel((380,72))!=bg.getpixel((380,72))
+    frame=grab()
     d=ImageDraw.Draw(frame)
     if t-last<.35:
         r=int(6+42*(t-last))
