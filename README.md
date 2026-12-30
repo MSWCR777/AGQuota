@@ -1,5 +1,7 @@
 # AGQuota · Antigravity 额度岛
 
+![AGQuota 额度岛收起与展开效果图](docs/AGQuota-Poster.png)
+
 在屏幕上方查看 Antigravity 各模型组的 **5 小时和 7 天剩余额度**。点击胶囊查看本地重置时间、切换模型组或手动刷新。窗口隐藏时暂停轮询，显示时每 45 秒查询一次。
 
 ## 48 秒看懂额度岛
